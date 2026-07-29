@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三三的工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css" />
+<style>
+/* ============ 全局变量与重置 ============ */
+:root{
+  --yellow-primary:#FFD43B;
+  --yellow-deep:#FAB005;
+  --yellow-soft:#FFF9DB;
+  --yellow-light:#FFF3BF;
+  --white:#FFFFFF;
+  --cream:#FFFEF7;
+  --gray-50:#F8F9FA;
+  --gray-100:#F1F3F5;
+  --gray-200:#E9ECEF;
+  --gray-300:#DEE2E6;
+  --gray-500:#868E96;
+  --gray-700:#495057;
+  --gray-900:#212529;
+  --green:#51CF66;
+  --red:#FF6B6B;
+  --blue:#74C0FC;
+  --shadow:0 2px 8px rgba(250,176,5,.08);
+  --shadow-md:0 4px 20px rgba(250,176,5,.12);
+  --radius:16px;
+  --radius-sm:10px;
+  --sidebar-w:220px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  font-family:'Nunito','Noto Sans SC',sans-serif;
+  background:var(--cream);
+  color:var(--gray-900);
+  overflow:hidden;
+  font-size:14px;
+}
+
+/* ============ 布局 ============ */
+.app{display:flex;height:100vh;}
+
+/* ---- 侧边栏 ---- */
+.sidebar{
+  width:var(--sidebar-w);
+  background:linear-gradient(180deg,#FFF9DB 0%,#FFFEF7 100%);
+  border-right:2px solid var(--yellow-light);
+  display:flex;
+  flex-direction:column;
+  flex-shrink:0;
+  z-index:10;
+}
+.sidebar-logo{
+  padding:24px 20px 20px;
+  text-align:center;
+  border-bottom:2px dashed var(--yellow-light);
+}
+.sidebar-logo .avatar{
+  width:64px;height:64px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--yellow-primary),var(--yellow-deep));
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:800;color:#fff;
+  margin:0 auto 8px;
+  box-shadow:0 4px 12px rgba(250,176,5,.3);
+  font-family:'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif;
+  letter-spacing:0;
+  line-height:1;
+}
+.sidebar-logo .avatar span{display:inline-block;}
+.sidebar-logo h1{font-size:18px;font-weight:800;color:var(--gray-900);}
+.sidebar-logo p{font-size:11px;color:var(--gray-500);margin-top:2px;}
+
+.nav{flex:1;padding:16px 12px;overflow-y:auto;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;
+  border-radius:var(--radius-sm);
+  cursor:pointer;
+  font-weight:600;font-size:13.5px;
+  color:var(--gray-700);
+  transition:all .2s;
+  margin-bottom:4px;
+  border:none;background:none;width:100%;text-align:left;
+}
+.nav-item:hover{background:var(--yellow-soft);color:var(--gray-900);}
+.nav-item.active{
+  background:linear-gradient(135deg,var(--yellow-primary),var(--yellow-deep));
+  color:#fff;
+  box-shadow:0 4px 12px rgba(250,176,5,.25);
+}
+.nav-icon{font-size:18px;width:24px;text-align:center;flex-shrink:0;}
+.nav-item.active .nav-icon{transform:scale(1.1);}
+
+.sidebar-footer{
+  padding:16px 20px;
+  border-top:2px dashed var(--yellow-light);
+  font-size:11px;color:var(--gray-500);
+  text-align:center;
+}
+
+/* ---- 主内容区 ---- */
+.main{flex:1;overflow-y:auto;padding:24px 32px;}
+.page{display:none;animation:fadeIn .3s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.page-header{margin-bottom:24px;}
+.page-header h2{font-size:24px;font-weight:800;color:var(--gray-900);}
+.page-header p{font-size:13px;color:var(--gray-500);margin-top:4px;}
+.page-header .date-badge{
+  display:inline-block;
+  background:var(--yellow-soft);
+  color:var(--yellow-deep);
+  padding:4px 12px;
+  border-radius:20px;
+  font-size:12px;font-weight:700;
+  margin-left:8px;
+}
+
+/* ============ 通用组件 ============ */
+.card{
+  background:var(--white);
+  border-radius:var(--radius);
+  padding:20px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--yellow-light);
+}
+.card-title{
+  font-size:15px;font-weight:700;color:var(--gray-900);
+  margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.card-title .dot{width:8px;height:8px;border-radius:50%;background:var(--yellow-deep);}
+
+.btn{
+  padding:8px 16px;
+  border-radius:var(--radius-sm);
+  border:none;
+  font-weight:600;font-size:13px;
+  cursor:pointer;
+  transition:all .2s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn-primary{background:var(--yellow-primary);color:var(--gray-900);}
+.btn-primary:hover{background:var(--yellow-deep);color:#fff;transform:translateY(-1px);}
+.btn-soft{background:var(--yellow-soft);color:var(--yellow-deep);}
+.btn-soft:hover{background:var(--yellow-light);}
+.btn-danger{background:#FFF0F0;color:var(--red);}
+.btn-danger:hover{background:var(--red);color:#fff;}
+.btn-sm{padding:5px 10px;font-size:12px;}
+
+.input,.select,.textarea{
+  width:100%;
+  padding:10px 14px;
+  border:2px solid var(--gray-200);
+  border-radius:var(--radius-sm);
+  font-size:13px;
+  font-family:inherit;
+  background:var(--white);
+  transition:border-color .2s;
+}
+.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--yellow-primary);}
+.textarea{resize:vertical;min-height:60px;}
+.label{font-size:12px;font-weight:600;color:var(--gray-500);margin-bottom:4px;display:block;}
+
+.stat-card{
+  background:var(--white);
+  border-radius:var(--radius);
+  padding:20px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--yellow-light);
+  position:relative;
+  overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;width:4px;height:100%;
+  background:var(--yellow-primary);
+}
+.stat-card .stat-icon{font-size:28px;margin-bottom:8px;}
+.stat-card .stat-label{font-size:12px;color:var(--gray-500);font-weight:600;}
+.stat-card .stat-value{font-size:26px;font-weight:800;color:var(--gray-900);margin-top:4px;}
+.stat-card .stat-sub{font-size:11px;color:var(--gray-500);margin-top:4px;}
+
+.grid{display:grid;gap:16px;}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+@media(max-width:900px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
+
+/* ============ 任务板块 ============ */
+.task-input-row{display:flex;gap:8px;margin-bottom:16px;}
+.task-input-row .input{flex:1;}
+.task-list{list-style:none;}
+.task-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;
+  background:var(--gray-50);
+  border-radius:var(--radius-sm);
+  margin-bottom:8px;
+  transition:all .2s;
+  border:1px solid transparent;
+}
+.task-item:hover{border-color:var(--yellow-light);background:var(--yellow-soft);}
+.task-item.done{opacity:.55;}
+.task-item.done .task-text{text-decoration:line-through;color:var(--gray-500);}
+.task-check{
+  width:22px;height:22px;
+  border-radius:6px;
+  border:2px solid var(--gray-300);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  transition:all .2s;
+}
+.task-check:hover{border-color:var(--yellow-primary);}
+.task-check.checked{background:var(--yellow-primary);border-color:var(--yellow-deep);}
+.task-check.checked::after{content:'✓';color:#fff;font-weight:800;font-size:14px;}
+.task-text{flex:1;font-weight:500;font-size:13.5px;}
+.task-priority{
+  font-size:10px;font-weight:700;
+  padding:2px 8px;border-radius:10px;
+}
+.p-high{background:#FFF0F0;color:var(--red);}
+.p-mid{background:var(--yellow-soft);color:var(--yellow-deep);}
+.p-low{background:#EBFBEE;color:var(--green);}
+.task-del{
+  background:none;border:none;
+  color:var(--gray-300);cursor:pointer;
+  font-size:16px;padding:4px;
+}
+.task-del:hover{color:var(--red);}
+.empty-hint{text-align:center;padding:32px;color:var(--gray-500);font-size:13px;}
+
+/* ============ 舞蹈室日历 ============ */
+.calendar-wrap{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;}
+@media(max-width:900px){.calendar-wrap{grid-template-columns:1fr;}}
+.calendar-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;
+}
+.calendar-header h3{font-size:18px;font-weight:800;}
+.cal-nav-btn{
+  background:var(--yellow-soft);border:none;
+  width:32px;height:32px;border-radius:8px;
+  cursor:pointer;font-size:16px;color:var(--yellow-deep);
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.cal-nav-btn:hover{background:var(--yellow-primary);}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-weekday{
+  text-align:center;font-size:11px;font-weight:700;
+  color:var(--gray-500);padding:6px 0;
+}
+.cal-day{
+  aspect-ratio:1;
+  border-radius:10px;
+  border:1px solid var(--gray-100);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;font-size:13px;font-weight:600;
+  position:relative;
+  transition:all .15s;
+  background:var(--white);
+}
+.cal-day:hover{border-color:var(--yellow-primary);background:var(--yellow-soft);}
+.cal-day.other-month{color:var(--gray-300);}
+.cal-day.today{background:var(--yellow-primary);color:#fff;font-weight:800;}
+.cal-day.selected{border:2px solid var(--yellow-deep);background:var(--yellow-soft);}
+.cal-day .booking-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--red);position:absolute;bottom:4px;
+}
+.cal-day .booking-count{
+  position:absolute;top:2px;right:2px;
+  background:var(--red);color:#fff;
+  font-size:9px;font-weight:700;
+  padding:1px 4px;border-radius:8px;
+}
+.booking-detail-list{max-height:420px;overflow-y:auto;}
+.booking-item{
+  background:var(--yellow-soft);
+  border-radius:var(--radius-sm);
+  padding:12px 14px;margin-bottom:8px;
+  border-left:3px solid var(--yellow-deep);
+}
+.booking-item .b-time{font-weight:700;color:var(--yellow-deep);font-size:13px;}
+.booking-item .b-name{font-weight:600;margin-top:4px;}
+.booking-item .b-amount{color:var(--gray-700);font-size:12px;margin-top:2px;}
+.booking-item .b-actions{margin-top:8px;display:flex;gap:6px;}
+
+/* ============ 饮食打卡 ============ */
+.meal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+@media(max-width:700px){.meal-grid{grid-template-columns:1fr;}}
+.meal-card{
+  background:var(--white);
+  border-radius:var(--radius);
+  padding:20px;
+  border:1px solid var(--yellow-light);
+  box-shadow:var(--shadow);
+  text-align:center;
+}
+.meal-card .meal-icon{font-size:32px;margin-bottom:8px;}
+.meal-card .meal-title{font-size:14px;font-weight:700;margin-bottom:8px;}
+.meal-card .meal-status{
+  display:inline-block;
+  padding:3px 10px;border-radius:12px;
+  font-size:11px;font-weight:700;
+}
+.meal-done{background:#EBFBEE;color:var(--green);}
+.meal-undone{background:var(--gray-100);color:var(--gray-500);}
+.meal-input{margin-top:10px;}
+
+/* ============ 收支板块 ============ */
+.record-form{display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:16px;}
+@media(max-width:700px){.record-form{grid-template-columns:1fr 1fr;}}
+.record-list{max-height:280px;overflow-y:auto;}
+.record-row{
+  display:grid;grid-template-columns:80px 1fr 80px 80px 40px;
+  gap:8px;align-items:center;
+  padding:8px 12px;border-bottom:1px solid var(--gray-100);
+  font-size:13px;
+}
+.record-row:hover{background:var(--yellow-soft);}
+.r-income{color:var(--green);font-weight:700;}
+.r-expense{color:var(--red);font-weight:700;}
+
+/* ============ 银行卡板块 ============ */
+.bank-card-visual{
+  border-radius:var(--radius);
+  padding:20px;
+  color:#fff;
+  position:relative;
+  overflow:hidden;
+  min-height:120px;
+  cursor:pointer;
+  transition:transform .2s;
+}
+.bank-card-visual:hover{transform:translateY(-3px);}
+.bank-card-visual .bc-name{font-size:13px;opacity:.9;}
+.bank-card-visual .bc-balance{font-size:24px;font-weight:800;margin-top:8px;}
+.bank-card-visual .bc-num{font-size:12px;opacity:.7;margin-top:8px;}
+.bc-1{background:linear-gradient(135deg,#FFD43B,#FAB005);}
+.bc-2{background:linear-gradient(135deg,#FFB347,#FF8C42);}
+.bc-3{background:linear-gradient(135deg,#FFD93D,#FFAA3D);}
+.bc-4{background:linear-gradient(135deg,#FFE066,#FD7E14);}
+
+/* ============ 财产统计 ============ */
+.asset-summary{
+  background:linear-gradient(135deg,#FFF9DB,#FFFEF7);
+  border-radius:var(--radius);
+  padding:28px;
+  border:2px solid var(--yellow-light);
+  text-align:center;
+}
+.asset-summary .total-label{font-size:14px;color:var(--gray-500);font-weight:600;}
+.asset-summary .total-value{font-size:36px;font-weight:800;color:var(--yellow-deep);margin-top:4px;}
+
+/* ============ Toast ============ */
+.toast{
+  position:fixed;top:20px;right:20px;
+  background:var(--gray-900);color:#fff;
+  padding:12px 20px;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:600;
+  z-index:9999;
+  transform:translateX(400px);
+  transition:transform .3s;
+}
+.toast.show{transform:translateX(0);}
+.toast.success{background:var(--green);}
+.toast.error{background:var(--red);}
+
+/* ============ Modal ============ */
+.modal-overlay{
+  position:fixed;inset:0;
+  background:rgba(33,37,41,.4);
+  display:none;align-items:center;justify-content:center;
+  z-index:1000;
+  backdrop-filter:blur(2px);
+}
+.modal-overlay.show{display:flex;}
+.modal{
+  background:var(--white);
+  border-radius:var(--radius);
+  padding:24px;
+  width:90%;max-width:440px;
+  box-shadow:var(--shadow-md);
+  animation:modalIn .2s ease;
+}
+@keyframes modalIn{from{transform:scale(.95);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal h3{font-size:18px;font-weight:800;margin-bottom:16px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--yellow-light);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--yellow-primary);}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ============ 侧边栏 ============ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="avatar"><span>三</span><span style="margin-left:3px;">三</span></div>
+      <h1>三三的工作台</h1>
+      <p>Sansan's Workspace</p>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-page="tasks">
+        <span class="nav-icon"><i class="fa-solid fa-check-circle"></i></span>每日任务
+      </button>
+      <button class="nav-item" data-page="dance">
+        <span class="nav-icon"><i class="fa-solid fa-music"></i></span>105舞蹈室预约
+      </button>
+      <button class="nav-item" data-page="diet">
+        <span class="nav-icon"><i class="fa-solid fa-utensils"></i></span>饮食打卡
+      </button>
+      <button class="nav-item" data-page="finance">
+        <span class="nav-icon"><i class="fa-solid fa-coins"></i></span>开销与收入
+      </button>
+      <button class="nav-item" data-page="bank">
+        <span class="nav-icon"><i class="fa-solid fa-building-columns"></i></span>银行卡存款
+      </button>
+      <button class="nav-item" data-page="assets">
+        <span class="nav-icon"><i class="fa-solid fa-chart-pie"></i></span>财产统计
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <p><i class="fa-solid fa-star"></i> 今天也要加油哦 <i class="fa-solid fa-star"></i></p>
+    </div>
+  </aside>
+
+  <!-- ============ 主内容区 ============ -->
+  <main class="main">
+    <!-- ===== 每日任务 ===== -->
+    <section class="page active" id="page-tasks">
+      <div class="page-header">
+        <h2><i class="fa-solid fa-check-circle"></i> 每日任务<span class="date-badge" id="today-badge-tasks"></span></h2>
+        <p>规划每一天，让生活更有条理</p>
+      </div>
+      <div class="grid grid-3" style="margin-bottom:20px;" id="task-stats"></div>
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>添加新任务</div>
+        <div class="task-input-row">
+          <input type="text" class="input" id="task-input" placeholder="输入任务内容..." onkeydown="if(event.key==='Enter')addTask()">
+          <select class="select" id="task-priority" style="width:100px;">
+            <option value="mid">中</option>
+            <option value="high">高</option>
+            <option value="low">低</option>
+          </select>
+          <button class="btn btn-primary" onclick="addTask()"><i class="fa-solid fa-plus"></i> 添加</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button class="btn btn-soft btn-sm filter-btn active" data-filter="all" onclick="setTaskFilter('all')">全部</button>
+          <button class="btn btn-soft btn-sm filter-btn" data-filter="undone" onclick="setTaskFilter('undone')">待完成</button>
+          <button class="btn btn-soft btn-sm filter-btn" data-filter="done" onclick="setTaskFilter('done')">已完成</button>
+          <button class="btn btn-danger btn-sm" style="margin-left:auto;" onclick="clearDoneTasks()"><i class="fa-solid fa-trash"></i> 清除已完成</button>
+        </div>
+        <ul class="task-list" id="task-list"></ul>
+      </div>
+    </section>
+
+    <!-- ===== 105舞蹈室预约 ===== -->
+    <section class="page" id="page-dance">
+      <div class="page-header">
+        <h2><i class="fa-solid fa-music"></i> 105舞蹈室预约<span class="date-badge" id="today-badge-dance"></span></h2>
+        <p>点击日历上的日期查看当天预约详情</p>
+      </div>
+      <div class="calendar-wrap">
+        <div class="card">
+          <div class="calendar-header">
+            <button class="cal-nav-btn" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+            <h3 id="cal-month-label"></h3>
+            <button class="cal-nav-btn" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+          <div class="calendar-grid" id="cal-weekdays"></div>
+          <div class="calendar-grid" id="cal-days"></div>
+          <div style="display:flex;gap:12px;margin-top:12px;font-size:11px;color:var(--gray-500);">
+            <span><i class="fa-solid fa-circle" style="color:var(--red);font-size:6px;vertical-align:middle;"></i> 有预约</span>
+            <span><i class="fa-solid fa-circle" style="color:var(--yellow-primary);font-size:6px;vertical-align:middle;"></i> 今天</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span><span id="detail-date-label">预约详情</span></div>
+          <button class="btn btn-primary btn-sm" style="margin-bottom:12px;" onclick="openBookingModal()"><i class="fa-solid fa-plus"></i> 添加预约</button>
+          <div class="booking-detail-list" id="booking-detail-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 饮食打卡 ===== -->
+    <section class="page" id="page-diet">
+      <div class="page-header">
+        <h2><i class="fa-solid fa-utensils"></i> 饮食打卡<span class="date-badge" id="today-badge-diet"></span></h2>
+        <p>记录每一餐，吃得健康才有力气跳舞</p>
+      </div>
+      <div style="margin-bottom:16px;display:flex;gap:8px;align-items:center;">
+        <label class="label" style="margin:0;">选择日期：</label>
+        <input type="date" class="input" id="diet-date" style="width:auto;" onchange="renderDiet()">
+      </div>
+      <div class="meal-grid" id="meal-grid"></div>
+      <div class="card" style="margin-top:16px;">
+        <div class="card-title"><span class="dot"></span>饮食小结</div>
+        <div id="diet-summary" style="font-size:13px;color:var(--gray-700);line-height:1.8;"></div>
+      </div>
+    </section>
+
+    <!-- ===== 开销与收入 ===== -->
+    <section class="page" id="page-finance">
+      <div class="page-header">
+        <h2><i class="fa-solid fa-coins"></i> 开销与收入<span class="date-badge" id="today-badge-finance"></span></h2>
+        <p>记录每一笔进出，掌控财务状况</p>
+      </div>
+      <div class="grid grid-4" style="margin-bottom:20px;" id="finance-stats"></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title"><span class="dot"></span>记一笔</div>
+        <div class="record-form">
+          <div><label class="label">日期</label><input type="date" class="input" id="fin-date"></div>
+          <div><label class="label">类型</label>          <select class="select" id="fin-type"><option value="income">收入</option><option value="expense">支出</option></select></div>
+          <div><label class="label">分类</label><input type="text" class="input" id="fin-cat" placeholder="如：舞蹈课收入/餐饮"></div>
+          <div><label class="label">金额</label><input type="number" class="input" id="fin-amount" placeholder="0.00"></div>
+          <button class="btn btn-primary" onclick="addRecord()"><i class="fa-solid fa-plus"></i> 记录</button>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span>近7天收支趋势</div>
+          <canvas id="fin-chart" height="200"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span>最近记录</div>
+          <div class="record-list" id="record-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 银行卡存款 ===== -->
+    <section class="page" id="page-bank">
+      <div class="page-header">
+        <h2><i class="fa-solid fa-building-columns"></i> 银行卡存款</h2>
+        <p>四张银行卡的存款变化追踪</p>
+      </div>
+      <div class="grid grid-4" style="margin-bottom:20px;" id="bank-cards"></div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span>存款变化趋势</div>
+          <canvas id="bank-chart" height="220"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span>更新余额</div>
+          <div id="bank-update-form"></div>
+          <div style="margin-top:16px;">
+            <div class="card-title"><span class="dot"></span>最近变动记录</div>
+            <div id="bank-history" style="max-height:200px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 财产统计 ===== -->
+    <section class="page" id="page-assets">
+      <div class="page-header">
+        <h2><i class="fa-solid fa-chart-pie"></i> 财产统计</h2>
+        <p>一目了然看懂你的全部资产</p>
+      </div>
+      <div class="asset-summary" style="margin-bottom:20px;">
+        <div class="total-label"><i class="fa-solid fa-sack-dollar"></i> 总资产</div>
+        <div class="total-value" id="total-assets">¥0.00</div>
+        <div id="asset-change" style="font-size:12px;margin-top:8px;"></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span>资产分布</div>
+          <canvas id="asset-pie" height="220"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span>资产明细</div>
+          <div id="asset-detail"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ Modal: 添加预约 ============ -->
+<div class="modal-overlay" id="booking-modal">
+  <div class="modal">
+    <h3><i class="fa-regular fa-calendar-plus"></i> 添加舞蹈室预约</h3>
+    <input type="hidden" id="bk-date">
+    <div style="margin-bottom:12px;"><label class="label">客户姓名</label><input type="text" class="input" id="bk-name" placeholder="客户名字"></div>
+    <div style="margin-bottom:12px;"><label class="label">时间段</label>
+      <div style="display:flex;gap:8px;">
+        <input type="time" class="input" id="bk-start"><span style="line-height:40px;">~</span><input type="time" class="input" id="bk-end">
+      </div>
+    </div>
+    <div style="margin-bottom:12px;"><label class="label">金额（元）</label><input type="number" class="input" id="bk-amount" placeholder="0.00"></div>
+    <div style="margin-bottom:12px;"><label class="label">备注</label><textarea class="textarea" id="bk-note" placeholder="可选备注..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-soft" onclick="closeBookingModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveBooking()">保存预约</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: 更新银行卡 ============ -->
+<div class="modal-overlay" id="bank-modal">
+  <div class="modal">
+    <h3><i class="fa-solid fa-pen-to-square"></i> 更新余额</h3>
+    <input type="hidden" id="bm-idx">
+    <div style="margin-bottom:12px;"><label class="label">银行卡</label><div id="bm-name" style="font-weight:700;font-size:16px;"></div></div>
+    <div style="margin-bottom:12px;"><label class="label">当前余额</label><div id="bm-current" style="font-weight:700;color:var(--yellow-deep);"></div></div>
+    <div style="margin-bottom:12px;"><label class="label">新余额（元）</label><input type="number" class="input" id="bm-balance" placeholder="输入最新余额"></div>
+    <div style="margin-bottom:12px;"><label class="label">备注</label><input type="text" class="input" id="bm-note" placeholder="如：工资存入/取出消费"></div>
+    <div class="modal-actions">
+      <button class="btn btn-soft" onclick="closeBankModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveBankUpdate()">确认更新</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 数据层 ============ */
+const STORE_KEY = 'sansan_workbench';
+let DB = {
+  tasks: [],
+  bookings: {},
+  diets: {},
+  records: [],
+  banks: [
+    {name:'卡1 · 工商银行',balance:0,color:'bc-1',history:[]},
+    {name:'卡2 · 建设银行',balance:0,color:'bc-2',history:[]},
+    {name:'卡3 · 招商银行',balance:0,color:'bc-3',history:[]},
+    {name:'卡4 · 农业银行',balance:0,color:'bc-4',history:[]},
+  ],
+  otherAssets: 0,
+};
+
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      DB = {...DB, ...parsed};
+      if(!DB.banks || DB.banks.length<4) DB.banks = [
+        {name:'卡1 · 工商银行',balance:0,color:'bc-1',history:[]},
+        {name:'卡2 · 建设银行',balance:0,color:'bc-2',history:[]},
+        {name:'卡3 · 招商银行',balance:0,color:'bc-3',history:[]},
+        {name:'卡4 · 农业银行',balance:0,color:'bc-4',history:[]},
+      ];
+    }
+  }catch(e){console.warn('load fail',e);}
+}
+function saveDB(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(DB));
+}
+
+/* ============ 工具函数 ============ */
+function todayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function formatDate(d){
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function fmtMoney(n){
+  return '¥' + Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function toast(msg,type='success'){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(()=>{t.className='toast';},2500);
+}
+
+/* ============ 导航切换 ============ */
+document.getElementById('nav').addEventListener('click', e=>{
+  const btn = e.target.closest('.nav-item');
+  if(!btn) return;
+  const page = btn.dataset.page;
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  // 刷新对应页面数据
+  if(page==='tasks') renderTasks();
+  if(page==='dance') renderCalendar();
+  if(page==='diet') renderDiet();
+  if(page==='finance') renderFinance();
+  if(page==='bank') renderBank();
+  if(page==='assets') renderAssets();
+});
+
+/* ============ 每日任务 ============ */
+let taskFilter = 'all';
+function setTaskFilter(f){
+  taskFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active', b.dataset.filter===f));
+  document.querySelectorAll('.filter-btn').forEach(b=>{
+    b.style.background = b.classList.contains('active') ? 'var(--yellow-primary)' : '';
+  });
+  renderTasks();
+}
+function addTask(){
+  const input = document.getElementById('task-input');
+  const priority = document.getElementById('task-priority').value;
+  const text = input.value.trim();
+  if(!text){toast('请输入任务内容','error');return;}
+  DB.tasks.push({id:Date.now(),text,priority,done:false,date:todayStr()});
+  saveDB();
+  input.value='';
+  renderTasks();
+  toast('任务已添加');
+}
+function toggleTask(id){
+  const t = DB.tasks.find(t=>t.id===id);
+  if(t){t.done=!t.done;saveDB();renderTasks();}
+}
+function delTask(id){
+  DB.tasks = DB.tasks.filter(t=>t.id!==id);
+  saveDB();
+  renderTasks();
+}
+function clearDoneTasks(){
+  DB.tasks = DB.tasks.filter(t=>!t.done);
+  saveDB();
+  renderTasks();
+  toast('已清除完成的任务');
+}
+function renderTasks(){
+  // 统计卡片
+  const today = todayStr();
+  const todayTasks = DB.tasks.filter(t=>t.date===today);
+  const done = todayTasks.filter(t=>t.done).length;
+  const total = todayTasks.length;
+  const rate = total>0 ? Math.round(done/total*100) : 0;
+  document.getElementById('task-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-clipboard-list"></i></div><div class="stat-label">今日任务</div><div class="stat-value">${total}</div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-check-double"></i></div><div class="stat-label">已完成</div><div class="stat-value">${done}</div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div><div class="stat-label">完成率</div><div class="stat-value">${rate}%</div></div>
+  `;
+  // 任务列表
+  let list = DB.tasks.filter(t=>t.date===today);
+  if(taskFilter==='done') list = list.filter(t=>t.done);
+  if(taskFilter==='undone') list = list.filter(t=>!t.done);
+  const ul = document.getElementById('task-list');
+  if(list.length===0){
+    ul.innerHTML = '<div class="empty-hint"><i class="fa-solid fa-party-horn"></i> 暂无任务，添加一个开始吧！</div>';
+    return;
+  }
+  ul.innerHTML = list.map(t=>`
+    <li class="task-item ${t.done?'done':''}">
+      <div class="task-check ${t.done?'checked':''}" onclick="toggleTask(${t.id})"></div>
+      <span class="task-text">${escHtml(t.text)}</span>
+      <span class="task-priority p-${t.priority}">${t.priority==='high'?'高':t.priority==='mid'?'中':'低'}</span>
+      <button class="task-del" onclick="delTask(${t.id})">✕</button>
+    </li>
+  `).join('');
+}
+
+/* ============ 105舞蹈室日历 ============ */
+let calDate = new Date();
+let selectedDate = todayStr();
+function changeMonth(delta){
+  calDate.setMonth(calDate.getMonth()+delta);
+  renderCalendar();
+}
+function renderCalendar(){
+  const year = calDate.getFullYear();
+  const month = calDate.getMonth();
+  document.getElementById('cal-month-label').textContent = `${year}年${month+1}月`;
+  // 星期标题
+  const weekdays = ['日','一','二','三','四','五','六'];
+  document.getElementById('cal-weekdays').innerHTML = weekdays.map(w=>`<div class="cal-weekday">${w}</div>`).join('');
+  // 日期格子
+  const firstDay = new Date(year,month,1);
+  const lastDay = new Date(year,month+1,0);
+  const startWeekday = firstDay.getDay();
+  const daysInMonth = lastDay.getDate();
+  const prevMonthDays = new Date(year,month,0).getDate();
+  let html = '';
+  // 上月填充
+  for(let i=startWeekday-1;i>=0;i--){
+    html += `<div class="cal-day other-month">${prevMonthDays-i}</div>`;
+  }
+  // 本月
+  const today = todayStr();
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const bookings = DB.bookings[dateStr]||[];
+    const isToday = dateStr===today;
+    const isSelected = dateStr===selectedDate;
+    const dots = bookings.length>0 ? (bookings.length<=3?'<span class="booking-dot"></span>'.repeat(bookings.length).replace(/(<span[^>]*><\/span>){3}/,'') : `<span class="booking-count">${bookings.length}</span>`) : '';
+    html += `<div class="cal-day ${isToday?'today':''} ${isSelected?'selected':''}" onclick="selectDate('${dateStr}')">
+      ${d}
+      ${bookings.length>0?`<span class="booking-dot"></span>`:''}
+      ${bookings.length>1?`<span class="booking-count">${bookings.length}</span>`:''}
+    </div>`;
+  }
+  // 下月填充
+  const totalCells = startWeekday + daysInMonth;
+  const remaining = (7 - totalCells%7) %7;
+  for(let i=1;i<=remaining;i++){
+    html += `<div class="cal-day other-month">${i}</div>`;
+  }
+  document.getElementById('cal-days').innerHTML = html;
+  renderBookingDetail();
+}
+function selectDate(dateStr){
+  selectedDate = dateStr;
+  renderCalendar();
+}
+function renderBookingDetail(){
+  const bookings = DB.bookings[selectedDate]||[];
+  const label = document.getElementById('detail-date-label');
+  const d = new Date(selectedDate);
+  label.textContent = `${d.getMonth()+1}月${d.getDate()}日 预约详情`;
+  const listEl = document.getElementById('booking-detail-list');
+  if(bookings.length===0){
+    listEl.innerHTML = '<div class="empty-hint"><i class="fa-solid fa-calendar-plus"></i><br>这天暂无预约<br>点击"添加预约"创建</div>';
+    return;
+  }
+  let total = 0;
+  bookings.forEach(b=>total+=Number(b.amount)||0);
+  listEl.innerHTML = bookings.map((b,i)=>`
+    <div class="booking-item">
+      <div class="b-time"><i class="fa-regular fa-clock"></i> ${b.start} ~ ${b.end}</div>
+      <div class="b-name"><i class="fa-solid fa-user"></i> ${escHtml(b.name)}</div>
+      <div class="b-amount"><i class="fa-solid fa-yen-sign"></i> ${fmtMoney(b.amount)}</div>
+      ${b.note?`<div style="font-size:12px;color:var(--gray-500);margin-top:4px;"><i class="fa-solid fa-note-sticky"></i> ${escHtml(b.note)}</div>`:''}
+      <div class="b-actions">
+        <button class="btn btn-danger btn-sm" onclick="delBooking(${i})"><i class="fa-solid fa-trash"></i> 删除</button>
+      </div>
+    </div>
+  `).join('') + `<div style="text-align:right;margin-top:8px;font-weight:700;color:var(--yellow-deep);">合计：${fmtMoney(total)}</div>`;
+}
+function openBookingModal(){
+  document.getElementById('bk-date').value = selectedDate;
+  document.getElementById('bk-name').value='';
+  document.getElementById('bk-start').value='';
+  document.getElementById('bk-end').value='';
+  document.getElementById('bk-amount').value='';
+  document.getElementById('bk-note').value='';
+  document.getElementById('booking-modal').classList.add('show');
+}
+function closeBookingModal(){
+  document.getElementById('booking-modal').classList.remove('show');
+}
+function saveBooking(){
+  const name = document.getElementById('bk-name').value.trim();
+  const start = document.getElementById('bk-start').value;
+  const end = document.getElementById('bk-end').value;
+  const amount = document.getElementById('bk-amount').value;
+  const note = document.getElementById('bk-note').value.trim();
+  if(!name){toast('请输入客户姓名','error');return;}
+  if(!start||!end){toast('请选择时间段','error');return;}
+  const dateStr = document.getElementById('bk-date').value;
+  if(!DB.bookings[dateStr]) DB.bookings[dateStr]=[];
+  DB.bookings[dateStr].push({name,start,end,amount:Number(amount)||0,note});
+  // 按时间排序
+  DB.bookings[dateStr].sort((a,b)=>a.start.localeCompare(b.start));
+  saveDB();
+  closeBookingModal();
+  renderCalendar();
+  // 自动同步到收支记录
+  if(amount>0){
+    DB.records.push({id:Date.now(),date:dateStr,type:'income',cat:'舞蹈室预约',amount:Number(amount)||0});
+    saveDB();
+  }
+  toast('预约已保存，收入已同步');
+}
+function delBooking(idx){
+  const bookings = DB.bookings[selectedDate]||[];
+  if(bookings[idx]){
+    bookings.splice(idx,1);
+    if(bookings.length===0) delete DB.bookings[selectedDate];
+    saveDB();
+    renderCalendar();
+    toast('已删除预约');
+  }
+}
+
+/* ============ 饮食打卡 ============ */
+const MEALS = [
+  {key:'breakfast',icon:'fa-egg',name:'早餐'},
+  {key:'lunch',icon:'fa-bowl-rice',name:'午餐'},
+  {key:'dinner',icon:'fa-carrot',name:'晚餐'},
+];
+function renderDiet(){
+  const date = document.getElementById('diet-date').value || todayStr();
+  document.getElementById('diet-date').value = date;
+  const diet = DB.diets[date] || {};
+  document.getElementById('meal-grid').innerHTML = MEALS.map(m=>{
+    const content = diet[m.key]||'';
+    const done = !!content;
+    return `
+      <div class="meal-card">
+        <div class="meal-icon"><i class="fa-solid ${m.icon}"></i></div>
+        <div class="meal-title">${m.name}</div>
+        <span class="meal-status ${done?'meal-done':'meal-undone'}">${done?'已打卡':'未打卡'}</span>
+        <input type="text" class="input meal-input" placeholder="吃了什么..." value="${escAttr(content)}" onchange="saveMeal('${m.key}',this.value)">
+      </div>
+    `;
+  }).join('');
+  // 小结
+  const meals = MEALS.filter(m=>diet[m.key]).length;
+  const summary = document.getElementById('diet-summary');
+  if(meals===0){
+    summary.innerHTML = '今天还没开始记录哦，快来打卡第一餐吧！';
+  }else{
+    summary.innerHTML = `今日已打卡 <b style="color:var(--yellow-deep);">${meals}/3</b> 餐<br>` +
+      MEALS.map(m=>diet[m.key]?`<i class="fa-solid fa-check" style="color:var(--green);"></i> ${m.name}：${escHtml(diet[m.key])}`:`<i class="fa-regular fa-square"></i> ${m.name}：未记录`).join('<br>');
+  }
+}
+function saveMeal(key,val){
+  const date = document.getElementById('diet-date').value || todayStr();
+  if(!DB.diets[date]) DB.diets[date]={};
+  DB.diets[date][key]=val;
+  saveDB();
+  renderDiet();
+  toast('已保存');
+}
+
+/* ============ 开销与收入 ============ */
+let finChart=null;
+function renderFinance(){
+  const today = todayStr();
+  const monthStart = today.substring(0,8)+'01';
+  const monthRecords = DB.records.filter(r=>r.date>=monthStart);
+  const monthIncome = monthRecords.filter(r=>r.type==='income').reduce((s,r)=>s+r.amount,0);
+  const monthExpense = monthRecords.filter(r=>r.type==='expense').reduce((s,r)=>s+r.amount,0);
+  const monthBalance = monthIncome - monthExpense;
+  document.getElementById('finance-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-arrow-trend-up"></i></div><div class="stat-label">本月收入</div><div class="stat-value" style="color:var(--green);">${fmtMoney(monthIncome)}</div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-arrow-trend-down"></i></div><div class="stat-label">本月支出</div><div class="stat-value" style="color:var(--red);">${fmtMoney(monthExpense)}</div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-scale-balanced"></i></div><div class="stat-label">本月结余</div><div class="stat-value" style="color:${monthBalance>=0?'var(--green)':'var(--red)'};">${fmtMoney(monthBalance)}</div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-list"></i></div><div class="stat-label">记录笔数</div><div class="stat-value">${monthRecords.length}</div></div>
+  `;
+  // 记录列表
+  const sorted = [...DB.records].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  const listEl = document.getElementById('record-list');
+  if(sorted.length===0){
+    listEl.innerHTML = '<div class="empty-hint">暂无记录</div>';
+  }else{
+    listEl.innerHTML = sorted.slice(0,20).map(r=>`
+      <div class="record-row">
+        <span>${r.date.substring(5)}</span>
+        <span>${escHtml(r.cat||'')}</span>
+        <span class="${r.type==='income'?'r-income':'r-expense'}">${r.type==='income'?'+':'-'}${fmtMoney(r.amount).replace('¥','')}</span>
+        <span style="font-size:11px;color:var(--gray-500);">${r.type==='income'?'收入':'支出'}</span>
+        <button class="task-del" onclick="delRecord(${r.id})"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    `).join('');
+  }
+  // 图表
+  drawFinChart();
+}
+function addRecord(){
+  const date = document.getElementById('fin-date').value || todayStr();
+  const type = document.getElementById('fin-type').value;
+  const cat = document.getElementById('fin-cat').value.trim();
+  const amount = Number(document.getElementById('fin-amount').value);
+  if(!cat){toast('请输入分类','error');return;}
+  if(!amount||amount<=0){toast('请输入有效金额','error');return;}
+  DB.records.push({id:Date.now(),date,type,cat,amount});
+  saveDB();
+  document.getElementById('fin-cat').value='';
+  document.getElementById('fin-amount').value='';
+  renderFinance();
+  toast('记录已添加');
+}
+function delRecord(id){
+  DB.records = DB.records.filter(r=>r.id!==id);
+  saveDB();
+  renderFinance();
+}
+function drawFinChart(){
+  // 近7天
+  const days = [];
+  const incomes = [];
+  const expenses = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date();
+    d.setDate(d.getDate()-i);
+    const ds = formatDate(d);
+    days.push(d.getMonth()+1+'/'+d.getDate());
+    const recs = DB.records.filter(r=>r.date===ds);
+    incomes.push(recs.filter(r=>r.type==='income').reduce((s,r)=>s+r.amount,0));
+    expenses.push(recs.filter(r=>r.type==='expense').reduce((s,r)=>s+r.amount,0));
+  }
+  const ctx = document.getElementById('fin-chart').getContext('2d');
+  if(finChart) finChart.destroy();
+  finChart = new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:days,
+      datasets:[
+        {label:'收入',data:incomes,backgroundColor:'#51CF66',borderRadius:6},
+        {label:'支出',data:expenses,backgroundColor:'#FF6B6B',borderRadius:6},
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{position:'bottom',labels:{font:{size:12}}}},
+      scales:{y:{beginAtZero:true,ticks:{font:{size:11}}}},
+    }
+  });
+}
+
+/* ============ 银行卡 ============ */
+let bankChart=null;
+function renderBank(){
+  // 卡片
+  document.getElementById('bank-cards').innerHTML = DB.banks.map((b,i)=>`
+    <div class="bank-card-visual ${b.color}" onclick="openBankModal(${i})">
+      <div class="bc-name"><i class="fa-solid fa-credit-card"></i> ${escHtml(b.name)}</div>
+      <div class="bc-balance">${fmtMoney(b.balance)}</div>
+      <div class="bc-num">点击更新余额</div>
+    </div>
+  `).join('');
+  // 更新表单
+  document.getElementById('bank-update-form').innerHTML = DB.banks.map((b,i)=>`
+    <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;">
+      <span style="flex:1;font-size:13px;font-weight:600;">${escHtml(b.name)}</span>
+      <span style="font-weight:700;color:var(--yellow-deep);">${fmtMoney(b.balance)}</span>
+      <button class="btn btn-soft btn-sm" onclick="openBankModal(${i})">更新</button>
+    </div>
+  `).join('');
+  // 变动记录
+  let allHistory=[];
+  DB.banks.forEach((b,i)=>{
+    (b.history||[]).forEach(h=>allHistory.push({...h,bankIdx:i,bankName:b.name}));
+  });
+  allHistory.sort((a,b)=>b.date.localeCompare(a.date));
+  const histEl = document.getElementById('bank-history');
+  if(allHistory.length===0){
+    histEl.innerHTML = '<div class="empty-hint">暂无变动记录</div>';
+  }else{
+    histEl.innerHTML = allHistory.slice(0,15).map(h=>`
+      <div style="padding:8px 0;border-bottom:1px solid var(--gray-100);font-size:12px;">
+        <div style="display:flex;justify-content:space-between;">
+          <span style="font-weight:600;"><i class="fa-solid fa-building-columns"></i> ${escHtml(h.bankName)}</span>
+          <span style="color:var(--gray-500);">${h.date.substring(5)}</span>
+        </div>
+        <div style="margin-top:2px;">余额：${fmtMoney(h.balance)} ${h.note?'· '+escHtml(h.note):''}</div>
+      </div>
+    `).join('');
+  }
+  drawBankChart();
+}
+function openBankModal(idx){
+  const b = DB.banks[idx];
+  document.getElementById('bm-idx').value=idx;
+  document.getElementById('bm-name').textContent=b.name;
+  document.getElementById('bm-current').textContent=fmtMoney(b.balance);
+  document.getElementById('bm-balance').value='';
+  document.getElementById('bm-note').value='';
+  document.getElementById('bank-modal').classList.add('show');
+}
+function closeBankModal(){
+  document.getElementById('bank-modal').classList.remove('show');
+}
+function saveBankUpdate(){
+  const idx = Number(document.getElementById('bm-idx').value);
+  const balance = Number(document.getElementById('bm-balance').value);
+  const note = document.getElementById('bm-note').value.trim();
+  if(isNaN(balance)){toast('请输入有效金额','error');return;}
+  const b = DB.banks[idx];
+  if(!b.history) b.history=[];
+  b.history.push({date:todayStr(),balance,note});
+  b.balance=balance;
+  saveDB();
+  closeBankModal();
+  renderBank();
+  toast('余额已更新');
+}
+function drawBankChart(){
+  // 收集所有历史日期
+  let allDates = new Set();
+  DB.banks.forEach(b=>{
+    (b.history||[]).forEach(h=>allDates.add(h.date));
+  });
+  // 也包含今天作为终点
+  allDates.add(todayStr());
+  const sortedDates = [...allDates].sort();
+  // 取最近12个日期点
+  const recentDates = sortedDates.slice(-12);
+  const datasets = DB.banks.map((b,i)=>{
+    const colors = ['#FAB005','#FF8C42','#FFAA3D','#FD7E14'];
+    const data = recentDates.map(d=>{
+      // 找到该日期或之前最近的记录
+      let val = 0;
+      const recs = (b.history||[]).filter(h=>h.date<=d).sort((a,b)=>a.date.localeCompare(b.date));
+      if(recs.length>0) val = recs[recs.length-1].balance;
+      else val = 0; // 没有记录前为0
+      // 如果是该日期之前的初始值，用第一条记录前的0
+      return val;
+    });
+    return {
+      label:b.name,
+      data,
+      borderColor:colors[i],
+      backgroundColor:colors[i]+'20',
+      tension:0.3,
+      fill:false,
+    };
+  });
+  const ctx = document.getElementById('bank-chart').getContext('2d');
+  if(bankChart) bankChart.destroy();
+  bankChart = new Chart(ctx,{
+    type:'line',
+    data:{labels:recentDates.map(d=>d.substring(5)),datasets},
+    options:{
+      responsive:true,
+      plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},
+      scales:{y:{beginAtZero:true,ticks:{font:{size:11},callback:v=>'¥'+v}}},
+    }
+  });
+}
+
+/* ============ 财产统计 ============ */
+let assetPie=null;
+function renderAssets(){
+  const bankTotal = DB.banks.reduce((s,b)=>s+Number(b.balance)||0,0);
+  const other = Number(DB.otherAssets)||0;
+  const total = bankTotal + other;
+  const totalIncome = DB.records.filter(r=>r.type==='income').reduce((s,r)=>s+r.amount,0);
+  const totalExpense = DB.records.filter(r=>r.type==='expense').reduce((s,r)=>s+r.amount,0);
+  const net = totalIncome - totalExpense;
+
+  document.getElementById('total-assets').textContent = fmtMoney(total);
+  document.getElementById('asset-change').innerHTML = `银行卡存款 ${fmtMoney(bankTotal)}${other>0?' · 其他资产 '+fmtMoney(other):''}<br>收支参考：累计净收入 <b style="color:${net>=0?'var(--green)':'var(--red)'}">${fmtMoney(net)}</b>`;
+
+  // 资产明细
+  document.getElementById('asset-detail').innerHTML = `
+    ${DB.banks.map(b=>`
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--gray-100);">
+        <span style="font-weight:600;"><i class="fa-solid fa-building-columns"></i> ${escHtml(b.name)}</span>
+        <span style="font-weight:700;color:var(--yellow-deep);">${fmtMoney(b.balance)}</span>
+      </div>
+    `).join('')}
+    <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--gray-100);">
+      <span style="font-weight:600;"><i class="fa-solid fa-box-open"></i> 其他资产</span>
+      <span style="font-weight:700;">${fmtMoney(other)}</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:12px 0;font-size:16px;">
+      <span style="font-weight:800;">总计</span>
+      <span style="font-weight:800;color:var(--yellow-deep);">${fmtMoney(total)}</span>
+    </div>
+    <div style="margin-top:12px;">
+      <label class="label">更新其他资产金额</label>
+      <div style="display:flex;gap:8px;">
+        <input type="number" class="input" id="other-asset-input" value="${other}" placeholder="其他资产">
+        <button class="btn btn-primary" onclick="updateOtherAsset()">保存</button>
+      </div>
+    </div>
+  `;
+
+  // 饼图
+  const labels=[];
+  const data=[];
+  const colors=[];
+  DB.banks.forEach((b,i)=>{
+    if(b.balance>0){
+      labels.push(b.name);
+      data.push(b.balance);
+      colors.push(['#FAB005','#FF8C42','#FFAA3D','#FD7E14'][i]);
+    }
+  });
+  if(other>0){labels.push('其他资产');data.push(other);colors.push('#74C0FC');}
+
+  const ctx = document.getElementById('asset-pie').getContext('2d');
+  if(assetPie) assetPie.destroy();
+  if(data.length===0){
+    ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+    ctx.font='14px Nunito';
+    ctx.fillStyle='#868E96';
+    ctx.textAlign='center';
+    ctx.fillText('暂无资产数据',ctx.canvas.width/2,ctx.canvas.height/2);
+    return;
+  }
+  assetPie = new Chart(ctx,{
+    type:'doughnut',
+    data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:2,borderColor:'#fff'}]},
+    options:{
+      responsive:true,
+      plugins:{legend:{position:'bottom',labels:{font:{size:11},padding:10}}},
+      cutout:'55%',
+    }
+  });
+}
+function updateOtherAsset(){
+  const val = Number(document.getElementById('other-asset-input').value)||0;
+  DB.otherAssets = val;
+  saveDB();
+  renderAssets();
+  toast('已更新');
+}
+
+/* ============ 转义 ============ */
+function escHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function escAttr(s){return String(s||'').replace(/"/g,'&quot;');}
+
+/* ============ 初始化 ============ */
+loadDB();
+const today = todayStr();
+['tasks','dance','diet','finance'].forEach(p=>{
+  const el = document.getElementById('today-badge-'+p);
+  if(el) el.textContent = today;
+});
+document.getElementById('fin-date').value = today;
+document.getElementById('diet-date').value = today;
+renderTasks();
+
+// 点击modal外部关闭
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show');});
+});
+</script>
+</body>
+</html>
